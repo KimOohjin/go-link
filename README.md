@@ -5,11 +5,21 @@
 
 Google, Bing, Naver, DuckDuckGo, Yahoo, Daum 검색창 입력과 `http://go/<이름>` 모두 지원합니다.
 
+## 📦 다운로드
+👉 **[최신 버전 압축파일 받기 (Releases)](https://github.com/KimOohjin/go-link/releases/latest)** — `GoLink_v1.3.1.zip`
+
+## 🆕 업데이트 내역
+### v1.3.1 — 주소창 자동완성
+- 주소창에 `go` + **스페이스** 후 앞글자만 입력하면 저장된 링크를 **알파벳순으로 추천**합니다. ([사용법](#자동완성-이름-일부만-입력))
+- 대소문자 구분 없음, 일치하는 링크가 없으면 "일치하는 링크 없음" 표시
+- 방문 기록을 사용하지 않으므로 브라우저 종료 시 기록을 지우는 설정에서도 동작합니다.
+- 기존 `go/이름` 직접 입력 방식은 그대로 동작합니다.
+
 ## 설치 (PC마다 1회)
-1. 이 저장소를 받습니다: `git clone https://github.com/KimOohjin/go-link.git`
-   (또는 **Code → Download ZIP** 후 압축 해제)
+1. [Releases](https://github.com/KimOohjin/go-link/releases/latest)에서 `GoLink_v1.3.1.zip`을 받아 **앞으로 계속 둘 폴더**에 압축 해제
+   (또는 `git clone https://github.com/KimOohjin/go-link.git` / **Code → Download ZIP**)
 2. Chrome에서 `chrome://extensions` → 우측 상단 **개발자 모드** 켜기
-3. **압축해제된 확장 프로그램을 로드합니다** → 받은 폴더 안의 `extension` 폴더 선택
+3. **압축해제된 확장 프로그램을 로드합니다** → 압축 푼 `extension` 폴더 선택
 4. (선택) 퍼즐 아이콘에서 Go Link를 툴바에 고정
 
 ### Microsoft Edge
@@ -69,7 +79,11 @@ Chrome 오른쪽 위 퍼즐 아이콘 → **Go Link** 클릭. 현재 등록된 �
 동기화를 쓰지 않으면 **내보내기/가져오기**(JSON)로 옮기세요.
 
 ## 업데이트
-저장소를 `git pull`(또는 새 ZIP로 교체)한 뒤 `chrome://extensions`에서 Go Link의 **새로고침(↻)**을 누르세요.
+1. [Releases](https://github.com/KimOohjin/go-link/releases/latest)에서 새 압축파일을 받습니다.
+2. 압축을 풀고 `extension` 안의 파일을 **기존에 로드해 둔 폴더에 덮어쓰기** 합니다.
+3. `chrome://extensions`(Edge는 `edge://extensions`)에서 Go Link의 **새로고침(↻) / 다시 로드**를 누르세요.
+
+> ⚠️ 확장을 **다른 폴더에서 새로 로드**하면 브라우저가 다른 확장으로 인식해 **저장한 링크가 사라집니다**. 꼭 같은 폴더에 덮어쓰고, 미리 팝업의 **내보내기**로 링크를 백업해 두세요.
 
 ## 개발
 `node extension/test.js` — 이름 매칭·자동완성 셀프체크.
