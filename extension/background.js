@@ -26,50 +26,13 @@ async function syncRules() {
   await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: old.map((r) => r.id), addRules: add });
 }
 
-// 주소창에 'go/g'만 쳐도 go/google, go/github가 추천되도록 등록된 링크를 방문 기록에 넣어 둔다.
-// (확장은 일반 주소창 입력에 추천을 직접 넣을 수 없어, 브라우저의 방문 기록 추천을 이용한다.)
-// 브라우저는 방문 4회 이상 또는 최근 방문한 기록만 추천하므로 링크마다 방문을 최소 4회로 맞춘다.
-const goUrl = (name) => 'http://go/' + encodeURIComponent(name);
-const MIN_VISITS = 4;
-const REFRESH_MS = 30 * 24 * 60 * 60 * 1000; // 기록 보관 기간(약 90일) 안에 주기적으로 갱신
-
-// 설치 직후처럼 여러 이벤트가 겹쳐도 한 번에 하나씩만 돌도록 줄 세운다.
-let historyQueue = Promise.resolve();
-const queueHistory = (fn) => (historyQueue = historyQueue.then(fn).catch(console.error));
-
-async function seedHistoryNow() {
-  const { links = {} } = await chrome.storage.sync.get('links');
-  for (const name of Object.keys(links)) {
-    const url = goUrl(name);
-    const visits = await chrome.history.getVisits({ url });
-    const last = Math.max(0, ...visits.map((v) => v.visitTime || 0));
-    let add = Math.max(0, MIN_VISITS - visits.length);
-    if (!add && Date.now() - last > REFRESH_MS) add = 1;
-    for (let i = 0; i < add; i++) await chrome.history.addUrl({ url });
-  }
-}
-
-const seedHistory = () => queueHistory(seedHistoryNow);
-
-async function forgetHistory(oldLinks = {}, newLinks = {}) {
-  for (const name of Object.keys(oldLinks)) {
-    if (!(name in newLinks)) await chrome.history.deleteUrl({ url: goUrl(name) });
-  }
-}
-
 chrome.runtime.onInstalled.addListener(async () => {
   const { links } = await chrome.storage.sync.get('links');
   if (!links) await chrome.storage.sync.set({ links: DEFAULTS });
   syncRules();
-  seedHistory();
 });
-chrome.runtime.onStartup.addListener(() => { syncRules(); seedHistory(); });
-chrome.storage.onChanged.addListener((c, area) => {
-  if (area !== 'sync' || !c.links) return;
-  syncRules();
-  queueHistory(() => forgetHistory(c.links.oldValue, c.links.newValue));
-  seedHistory();
-});
+chrome.runtime.onStartup.addListener(syncRules);
+chrome.storage.onChanged.addListener((c, area) => { if (area === 'sync' && c.links) syncRules(); });
 
 // 보조 경로: 위 규칙이 못 잡는 경우(다른 검색엔진 TLD, 공백 포함 입력 등)
 async function go(d) {
