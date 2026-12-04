@@ -1,5 +1,5 @@
 const assert = require('assert');
-const { parseGoName } = require('./match.js');
+const { parseGoName, suggestNames } = require('./match.js');
 const q = (s) => 'https://www.google.com/search?q=' + encodeURIComponent(s);
 assert.equal(parseGoName(q('go/google')), 'google');
 assert.equal(parseGoName(q('GO/GOOGLE')), 'google');
@@ -8,4 +8,13 @@ assert.equal(parseGoName('http://go/Naver'), 'naver');
 assert.equal(parseGoName('https://search.naver.com/search.naver?query=go%2FYouTube'), 'youtube');
 assert.equal(parseGoName(q('good morning')), null);
 assert.equal(parseGoName('https://example.com/?q=go/google'), null);
+
+const names = ['youtube', 'gpt', 'naver', 'google', 'github'];
+assert.deepEqual(suggestNames(names, 'g'), ['github', 'google', 'gpt']);
+assert.deepEqual(suggestNames(names, 'G'), ['github', 'google', 'gpt']);
+assert.deepEqual(suggestNames(names, 'go/g'), ['github', 'google', 'gpt']);
+assert.deepEqual(suggestNames(names, 'go'), ['google']);
+assert.deepEqual(suggestNames(['google', 'gpt'], 'g'), ['google', 'gpt']);
+assert.deepEqual(suggestNames(names, ''), ['github', 'google', 'gpt', 'naver', 'youtube']);
+assert.deepEqual(suggestNames(names, 'x'), []);
 console.log('ok');
