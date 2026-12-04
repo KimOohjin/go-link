@@ -44,3 +44,32 @@ async function go(d) {
 }
 chrome.webNavigation.onBeforeNavigate.addListener(go);
 chrome.webNavigation.onCommitted.addListener(go);
+
+// 주소창 자동완성: 'go' + 스페이스(또는 Tab) 후 한 글자만 쳐도 등록된 이름을 알파벳순으로 추천한다.
+// 브라우저가 확장에 허용하는 주소창 추천은 이 키워드 모드(omnibox)뿐이다.
+const xml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+const describe = (name, url) => `<match>go/${xml(name)}</match> <dim>-</dim> <url>${xml(url)}</url>`;
+
+chrome.omnibox.onInputChanged.addListener(async (text, suggest) => {
+  const { links = {} } = await chrome.storage.sync.get('links');
+  const names = suggestNames(Object.keys(links), text);
+  if (!names.length) {
+    chrome.omnibox.setDefaultSuggestion({ description: `일치하는 링크 없음: go/${xml(text.trim())}` });
+    suggest([]);
+    return;
+  }
+  // 맨 위 줄(기본 제안) = 첫 번째 후보. Enter 한 번이면 그 사이트로 간다.
+  chrome.omnibox.setDefaultSuggestion({ description: describe(names[0], links[names[0]]) });
+  suggest(names.slice(1).map((n) => ({ content: n, description: describe(n, links[n]) })));
+});
+
+chrome.omnibox.onInputEntered.addListener(async (text, disposition) => {
+  const { links = {} } = await chrome.storage.sync.get('links');
+  const q = text.trim().toLowerCase().replace(/^go\//, '').replace(/\/+$/, '');
+  const name = Object.keys(links).find((n) => n.toLowerCase() === q) || suggestNames(Object.keys(links), q)[0];
+  if (!name) return;
+  const url = links[name];
+  if (disposition === 'currentTab') chrome.tabs.update({ url });
+  else chrome.tabs.create({ url, active: disposition === 'newForegroundTab' });
+});

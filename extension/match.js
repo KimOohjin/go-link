@@ -12,4 +12,12 @@ function parseGoName(urlString) {
   return m ? m[1].toLowerCase() : null;
 }
 
-if (typeof module !== 'undefined') module.exports = { parseGoName };
+// 주소창 키워드 모드(go + 스페이스) 입력으로 등록된 이름을 접두어 매칭해 알파벳순으로 돌려준다.
+// 'g', 'go/g', 'G' 모두 같은 결과. 빈 입력이면 전체 목록.
+function suggestNames(names, input) {
+  const q = String(input || '').trim().toLowerCase().replace(/^go\//, '').replace(/\/+$/, '');
+  return names.filter((n) => n.toLowerCase().startsWith(q))
+    .sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+}
+
+if (typeof module !== 'undefined') module.exports = { parseGoName, suggestNames };
